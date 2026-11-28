@@ -112,8 +112,8 @@ class TwigDriver implements DriverInterface
         $name = $this->templateName($template);
         try {
             $this->twig->parse($this->twig->tokenize(new Source($template, $name)));
-            if ($this->sandbox !== null) {
-                $this->validateInSandbox($template, $name);
+            if ($this->policy !== null) {
+                $this->validateInSandbox($template, $name, $this->policy);
             }
         } catch (SyntaxError|SecurityError|LoaderError $e) {
             // only the errors about the template itself: Twig wraps any other failure in one of them, with a previous
@@ -129,10 +129,10 @@ class TwigDriver implements DriverInterface
      * The sandbox checks the tags, filters, functions and tests of a template when it starts rendering,
      * before evaluating anything: the validation sandbox interrupts the render right after.
      */
-    private function validateInSandbox(string $template, string $name): void
+    private function validateInSandbox(string $template, string $name, SecurityPolicyInterface $policy): void
     {
         $this->registerTemplate($template);
-        $this->validationSandbox ??= new Sandbox($this->createEnvironment(), new ValidationPolicy($this->policy));
+        $this->validationSandbox ??= new Sandbox($this->createEnvironment(), new ValidationPolicy($policy));
         try {
             $this->validationSandbox->render($name, []);
         } catch (TemplateChecked) {

@@ -24,6 +24,7 @@ class PlainDate extends \DateTimeImmutable
      */
     public function setTimezone(\DateTimeZone $timezone): \DateTimeImmutable
     {
-        return parent::createFromFormat('!Y-m-d', $this->format('Y-m-d'), $timezone);
+        return parent::createFromFormat('!Y-m-d', $this->format('Y-m-d'), $timezone)
+            ?: throw new \LogicException('Unable to move the date '.$this->format('Y-m-d').' to the timezone '.$timezone->getName());
     }
 }

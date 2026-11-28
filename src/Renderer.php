@@ -64,7 +64,7 @@ class Renderer
                 \Locale::setDefault($originalIntlLocale);
             }
             if ($appLocaleApplied) {
-                $this->localeHandler->setLocale($originalAppLocale);
+                $this->localeHandler?->setLocale($originalAppLocale);
             }
         }
     }

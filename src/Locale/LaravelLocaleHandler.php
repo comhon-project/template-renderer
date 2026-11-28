@@ -15,6 +15,8 @@ class LaravelLocaleHandler implements LocaleHandler
 
     public function setLocale(?string $locale): void
     {
+        // null restores an undefined app.locale as is (Laravel stores it, its contract types a string)
+        // @phpstan-ignore argument.type
         $this->app->setLocale($locale);
     }
 }
