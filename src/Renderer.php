@@ -33,7 +33,7 @@ class Renderer
     /**
      * Render a template. Replacements may be a closure that receives the render context.
      *
-     * @param  array|\Closure(RenderContext): array  $replacements
+     * @param  array<string, mixed>|\Closure(RenderContext): iterable<string, mixed>  $replacements
      */
     public function render(string $template, array|\Closure $replacements, ?RenderOptions $options = null): string
     {
@@ -78,11 +78,13 @@ class Renderer
     }
 
     /**
+     * @return void
+     *
      * @throws InvalidTemplateException when the template is invalid
      */
     public function validate(string $template)
     {
-        return $this->driver->validate($template);
+        $this->driver->validate($template);
     }
 
     public function getDriver(): DriverInterface
@@ -90,6 +92,9 @@ class Renderer
         return $this->driver;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function resolveReplacements(\Closure $replacements, RenderContext $context): array
     {
         $resolved = $replacements($context);
@@ -105,6 +110,11 @@ class Renderer
         );
     }
 
+    /**
+     * @param  string  $method
+     * @param  array<int, mixed>  $parameters
+     * @return mixed
+     */
     public function __call($method, $parameters)
     {
         return $this->driver->$method(...$parameters);

@@ -7,6 +7,8 @@ use Comhon\TemplateRenderer\RenderContext;
 /**
  * A wall-clock date time (e.g. a meeting at 14:00), placed in the render timezone.
  * Any timezone carried by the given value is ignored.
+ *
+ * @phpstan-consistent-constructor
  */
 class PlainDateTime extends \DateTimeImmutable
 {

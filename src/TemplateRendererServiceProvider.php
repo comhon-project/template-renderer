@@ -21,7 +21,7 @@ class TemplateRendererServiceProvider extends PackageServiceProvider
             ->hasConfigFile();
     }
 
-    public function packageRegistered()
+    public function packageRegistered(): void
     {
         $this->app->bindIf(LocaleHandler::class, LaravelLocaleHandler::class);
         $this->app->singleton(TemplateManager::class, fn ($app) => new TemplateManager(

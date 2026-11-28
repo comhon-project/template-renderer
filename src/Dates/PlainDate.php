@@ -7,6 +7,8 @@ use Comhon\TemplateRenderer\RenderContext;
 /**
  * A day without time (e.g. a birthday), never shifted to another day.
  * Any timezone carried by the given value is ignored.
+ *
+ * @phpstan-consistent-constructor
  */
 class PlainDate extends \DateTimeImmutable
 {

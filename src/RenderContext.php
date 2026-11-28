@@ -40,7 +40,7 @@ final class RenderContext
      */
     public function timezone(): string
     {
-        return $this->options->timezone ?? $this->defaults?->timezone ?? date_default_timezone_get();
+        return $this->options->timezone ?? $this->defaults->timezone ?? date_default_timezone_get();
     }
 
     /**

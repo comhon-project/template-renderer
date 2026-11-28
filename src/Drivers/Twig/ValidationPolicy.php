@@ -19,8 +19,15 @@ final class ValidationPolicy implements SecurityPolicyInterface
         private SecurityPolicyInterface $policy,
     ) {}
 
+    /**
+     * @param  string[]  $tags
+     * @param  string[]  $filters
+     * @param  string[]  $functions
+     * @param  string[]  $tests
+     */
     public function checkSecurity($tags, $filters, $functions, array $tests = []): void
     {
+        // @phpstan-ignore arguments.count (Twig 3 declares $tests as a commented-out parameter, until Twig 4)
         $this->policy->checkSecurity($tags, $filters, $functions, $tests);
 
         // a template with the "use" tag checks that tag alone when instantiated, before the check

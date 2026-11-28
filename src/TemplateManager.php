@@ -11,17 +11,20 @@ class TemplateManager
     /**
      * The array of renderers.
      *
-     * @var array
+     * @var array<string, Renderer>
      */
     protected $renderers = [];
 
     /**
      * The registered custom driver creators, by driver name.
      *
-     * @var array
+     * @var array<string, \Closure(array<string, mixed>): DriverInterface>
      */
     protected $customCreators = [];
 
+    /**
+     * @param  array<string, mixed>  $config
+     */
     public function __construct(
         protected array $config,
         protected ?LocaleHandler $localeHandler = null,
@@ -76,15 +79,17 @@ class TemplateManager
     /**
      * Register a custom driver creator, it receives the renderer configuration.
      *
-     * @param  \Closure(array): DriverInterface  $creator
+     * @param  \Closure(array<string, mixed>): DriverInterface  $creator
      */
-    public function extend(string $driver, \Closure $creator)
+    public function extend(string $driver, \Closure $creator): void
     {
         $this->customCreators[$driver] = $creator;
     }
 
     /**
      * Get the renderer configuration.
+     *
+     * @return array<string, mixed>|null
      */
     protected function getRendererConfig(string $name): ?array
     {
@@ -103,7 +108,7 @@ class TemplateManager
      * Dynamically call the default renderer instance.
      *
      * @param  string  $method
-     * @param  array  $parameters
+     * @param  array<int, mixed>  $parameters
      * @return mixed
      */
     public function __call($method, $parameters)

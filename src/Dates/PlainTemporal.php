@@ -71,6 +71,9 @@ trait PlainTemporal
         throw self::unsupportedFactory(__FUNCTION__);
     }
 
+    /**
+     * @param  array<string, mixed>  $array
+     */
     public static function __set_state(array $array): static
     {
         throw self::unsupportedFactory(__FUNCTION__);

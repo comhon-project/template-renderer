@@ -45,6 +45,9 @@ class TwigDriver implements DriverInterface
      */
     private ?Sandbox $validationSandbox = null;
 
+    /**
+     * @param  array<string, mixed>  $config
+     */
     public function __construct(private array $config)
     {
         $this->loader = new ArrayLoader([]);
@@ -69,6 +72,8 @@ class TwigDriver implements DriverInterface
 
     /**
      * @see DriverInterface::render()
+     *
+     * @param  array<string, mixed>  $replacements
      */
     public function render(string $template, array $replacements, RenderContext $context): string
     {
@@ -100,6 +105,7 @@ class TwigDriver implements DriverInterface
      * @see DriverInterface::validate()
      *
      * @param  string  $template
+     * @return void
      */
     public function validate($template)
     {
@@ -161,6 +167,9 @@ class TwigDriver implements DriverInterface
         return $twig;
     }
 
+    /**
+     * @param  array<string, mixed>  $config
+     */
     private function createSecurityPolicy(array $config): SecurityPolicyInterface
     {
         if (isset($config['policy'])) {
