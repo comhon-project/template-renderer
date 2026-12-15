@@ -217,6 +217,13 @@ The sandbox is disabled by default, and the configuration file ships with lists 
   the simplest option is to pass arrays and computed values in the replacements closure.
   Like a rendered template, a validated one is compiled and kept in memory for the life of the process.
 - A `Stringable` object given to a filter, e.g. a Carbon date to `date`, needs its `__toString` allowed.
+- Callables: the filters `sort`, `filter`, `map`, `reduce`, `find`, `invoke` and the operators `has some`, `has every` only accept
+  an arrow function written where it is used (`items|map(v => v|upper)`), not a variable: a Closure given in the
+  replacements must not be callable by the template. For the same reason, `__`, `trans` and `trans_choice` refuse a
+  function as replacement (`__('<b>x</b>', {b: v => ...})`), and `trans_choice` a function as number. Plain replacements
+  (`{name: user.name}`) are unchanged.
+- With the `cache` option, clear the cache when upgrading this package: compiled templates are only recompiled when Twig
+  or the list of extensions changes, not when the checks of this package do.
 - The sandbox is configured per renderer: an entry of `renderers` has one or not.
 - Read [what the sandbox does not protect against](https://twig.symfony.com/doc/3.x/sandbox.html#what-the-sandbox-does-not-protect-against),
   and keep Twig up to date.

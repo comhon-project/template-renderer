@@ -64,13 +64,20 @@ jobs:
         # so exempt laravel/framework only, and only on these matrix rows. Every other dependency
         # still blocks the install when a known vulnerability has no patched release.
         # This only affects the CI install, never package consumers.
+        # Laravel 10 also requires Carbon 2, whose releases all carry advisories as well.
         if: startsWith(matrix.laravel, '10.') || startsWith(matrix.laravel, '11.')
         shell: bash
         run: |
-          composer config policy.advisories.ignore --json '{"laravel/framework": "End-of-life release line, tested on purpose"}'
+          ignore='{"laravel/framework": "End-of-life release line, tested on purpose"'
+          if [[ "${{ matrix.laravel }}" == 10.* ]]; then
+            ignore+=', "nesbot/carbon": "Carbon 2, required by Laravel 10, tested on purpose"'
+          fi
+          composer config policy.advisories.ignore --json "$ignore}"
 
       - name: Install dependencies
+        # Pint is not needed by the tests, and its releases for PHP 8.1 carry a security advisory
         run: |
+          composer remove laravel/pint --dev --no-interaction --no-update
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 

@@ -36,7 +36,8 @@ return [
             | and the "Security" section of the README. A missing list is empty.
             |
             | The lists below hold everything that cannot run code nor reach anything outside the template:
-            | no callable, no other template, no PHP constant or enum, no object dump, nothing marked as safe.
+            | no callable (only arrow functions written in the template), no other template, no PHP constant or enum,
+            | no object dump, nothing marked as safe.
             */
             'sandbox' => [
                 'enabled' => env('TEMPLATE_RENDERER_TWIG_SANDBOX', false),
@@ -53,6 +54,8 @@ return [
                     'upper', 'lower', 'capitalize', 'title', 'trim', 'nl2br', 'striptags', 'replace', 'format', 'split', 'convert_encoding', 'url_encode',
                     // collections
                     'default', 'length', 'join', 'keys', 'merge', 'first', 'last', 'reverse', 'slice', 'batch',
+                    // arrow functions written in the template only, e.g. items|map(i => i.name)
+                    'sort', 'filter', 'map', 'reduce', 'find',
                     // numbers and dates
                     'abs', 'round', 'number_format', 'date', 'date_modify', 'format_number', 'format_currency', 'format_datetime', 'format_date', 'format_time',
                     // names

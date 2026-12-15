@@ -2,6 +2,7 @@
 
 namespace Comhon\TemplateRenderer\Drivers;
 
+use Comhon\TemplateRenderer\Drivers\Twig\SandboxHardeningExtension;
 use Comhon\TemplateRenderer\Drivers\Twig\TemplateChecked;
 use Comhon\TemplateRenderer\Drivers\Twig\ValidationPolicy;
 use Comhon\TemplateRenderer\Exceptions\InvalidTemplateException;
@@ -12,6 +13,7 @@ use Twig\Error\SyntaxError;
 use Twig\Extension\CoreExtension;
 use Twig\Extra\Intl\IntlExtension;
 use Twig\Loader\ArrayLoader;
+use Twig\Parser;
 use Twig\Sandbox\Sandbox;
 use Twig\Sandbox\SecurityError;
 use Twig\Sandbox\SecurityPolicy;
@@ -45,19 +47,24 @@ class TwigDriver implements DriverInterface
      */
     private ?Sandbox $validationSandbox = null;
 
+    private ?Environment $validationEnvironment = null;
+
     /**
      * @param  array<string, mixed>  $config
      */
     public function __construct(private array $config)
     {
-        $this->loader = new ArrayLoader([]);
-        $this->twig = $this->createEnvironment();
-
         if (isset($config['sandbox']) && ! is_array($config['sandbox'])) {
             throw new \InvalidArgumentException("Twig 'sandbox' config must be an array, ".get_debug_type($config['sandbox']).' given');
         }
         if ($config['sandbox']['enabled'] ?? false) {
             $this->policy = $this->createSecurityPolicy($config['sandbox']);
+        }
+
+        $this->loader = new ArrayLoader([]);
+        $this->twig = $this->createEnvironment();
+
+        if ($this->policy !== null) {
             $this->sandbox = new Sandbox($this->twig, $this->policy);
         }
     }
@@ -93,6 +100,9 @@ class TwigDriver implements DriverInterface
             return $this->sandbox !== null
                 ? $this->sandbox->render($name, $replacements)
                 : $this->twig->render($name, $replacements);
+        } catch (\Throwable $e) {
+            $this->resetParser();
+            throw $e;
         } finally {
             $coreExtension->setTimezone($originalTimezone);
             foreach ($originalGlobals as $global => $value) {
@@ -116,12 +126,26 @@ class TwigDriver implements DriverInterface
                 $this->validateInSandbox($template, $name, $this->policy);
             }
         } catch (SyntaxError|SecurityError|LoaderError $e) {
+            $this->resetParser();
             // only the errors about the template itself: Twig wraps any other failure in one of them, with a previous
             if ($e->getPrevious() !== null) {
                 throw $e;
             }
             // the message of Twig, without the internal name of the template (a hash)
             throw new InvalidTemplateException(rtrim($e->getRawMessage(), '.'), $e->getTemplateLine() > 0 ? $e->getTemplateLine() : null, $e);
+        } catch (\Throwable $e) {
+            $this->resetParser();
+            throw $e;
+        }
+    }
+
+    /**
+     * The Twig parser keeps the state of a failed parse: give a new one.
+     */
+    private function resetParser(): void
+    {
+        foreach ([$this->twig, $this->validationEnvironment] as $twig) {
+            $twig?->setParser(new Parser($twig));
         }
     }
 
@@ -132,7 +156,8 @@ class TwigDriver implements DriverInterface
     private function validateInSandbox(string $template, string $name, SecurityPolicyInterface $policy): void
     {
         $this->registerTemplate($template);
-        $this->validationSandbox ??= new Sandbox($this->createEnvironment(), new ValidationPolicy($policy));
+        $this->validationEnvironment ??= $this->createEnvironment();
+        $this->validationSandbox ??= new Sandbox($this->validationEnvironment, new ValidationPolicy($policy));
         try {
             $this->validationSandbox->render($name, []);
         } catch (TemplateChecked) {
@@ -157,9 +182,13 @@ class TwigDriver implements DriverInterface
     {
         $twig = new Environment($this->loader, $this->config);
         $twig->addExtension(new IntlExtension);
-        $twig->addFunction(new TwigFunction('__', '__'));
-        $twig->addFunction(new TwigFunction('trans', 'trans'));
-        $twig->addFunction(new TwigFunction('trans_choice', 'trans_choice'));
+        if ($this->policy !== null) {
+            $twig->addExtension(new SandboxHardeningExtension($this->policy));
+        } else {
+            $twig->addFunction(new TwigFunction('__', '__'));
+            $twig->addFunction(new TwigFunction('trans', 'trans'));
+            $twig->addFunction(new TwigFunction('trans_choice', 'trans_choice'));
+        }
         foreach (self::CONTEXT_GLOBALS as $global) {
             $twig->addGlobal($global, null);
         }
